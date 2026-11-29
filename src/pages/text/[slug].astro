@@ -1,7 +1,8 @@
+
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Expos from '../../components/expos.astro';
+import Expos from '../../components/Expos.astro';
 import Tags from '../../components/Tags.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import mediaManifest from '../../data/media-manifest.json';
@@ -40,7 +41,9 @@ const isCover = (path) => {
 
 const galleryImages = postImages
   .filter((image) => !isCover(image.path))
-  .sort((a, b) => a.path.localeCompare(b.path))
+  .sort((a, b) =>
+    a.path.localeCompare(b.path, undefined, { numeric: true })
+  )
   .map((image) => ({
     ...image,
     url: mediaUrl(image.path),
@@ -81,6 +84,7 @@ function getMarkdownImage(props) {
   description={post.data.description}
 >
   <div id="project-gallery-container">
+    <!-- VISTA TIRA -->
     <div
       class="slider-container"
       id="slider-container"
@@ -93,6 +97,7 @@ function getMarkdownImage(props) {
             class="slider-item"
             data-pswp-width={img.width}
             data-pswp-height={img.height}
+            data-pswp-target={`image-${index}`}
           >
             <img
               src={img.url}
@@ -106,6 +111,7 @@ function getMarkdownImage(props) {
       </div>
     </div>
 
+    <!-- VISTA MOSAICO -->
     <div
       class="mosaic-container"
       id="mosaic-container"
@@ -117,12 +123,13 @@ function getMarkdownImage(props) {
           id="text-mosaic-gallery"
           class="justified-grid justified-gallery"
         >
-          {galleryImages.map((img) => (
+          {galleryImages.map((img, index) => (
             <a
               href={img.url}
               class="post-gallery-item gallery-item text-mosaic-item"
               data-pswp-width={img.width}
               data-pswp-height={img.height}
+              data-pswp-target={`image-${index}`}
             >
               <img
                 src={img.url}
@@ -147,9 +154,9 @@ function getMarkdownImage(props) {
           <button
             id="toggle-gallery-btn"
             class="toggle-gallery-btn"
-            aria-label="Alternar vista"
+            aria-label="Cambiar a vista de mosaico"
             aria-pressed="false"
-            title="Ver galería/mosaico"
+            title="Ver mosaico"
             type="button"
           >
             <svg
@@ -160,14 +167,14 @@ function getMarkdownImage(props) {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
             </svg>
 
             <svg
@@ -179,18 +186,11 @@ function getMarkdownImage(props) {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <rect
-                x="3"
-                y="3"
-                width="18"
-                height="18"
-                rx="2"
-                ry="2"
-              ></rect>
+              <rect x="3" y="3" width="18" height="18" rx="2" />
             </svg>
           </button>
         </div>
@@ -225,6 +225,7 @@ function getMarkdownImage(props) {
             components={{
               img: (props) => {
                 const image = getMarkdownImage(props);
+
                 return (
                   <img
                     src={image.src}
@@ -246,16 +247,25 @@ function getMarkdownImage(props) {
 </BaseLayout>
 
 <style>
+  /* =====================================================
+     GALERÍA — CONTENEDOR GENERAL
+     ===================================================== */
+
   #project-gallery-container {
     width: 100%;
     margin-bottom: 3rem;
   }
 
+  /* =====================================================
+     VISTA 1 — TIRA HORIZONTAL
+     ===================================================== */
+
   .slider-container {
     width: 100%;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    overflow-y: hidden;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .slider-container::-webkit-scrollbar {
@@ -264,27 +274,38 @@ function getMarkdownImage(props) {
 
   .slider-track {
     display: flex;
-    height: 70vh;
     align-items: center;
+    width: max-content;
+    min-width: 100%;
+    height: min(72vh, 760px);
+    gap: 8px;
+    padding: 0 8px;
+    box-sizing: border-box;
   }
 
   .slider-item {
-    flex: 0 0 100%;
+    display: block;
+    flex: 0 0 auto;
     height: 100%;
-    scroll-snap-align: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 2rem;
-    box-sizing: border-box;
+    overflow: hidden;
     cursor: zoom-in;
     text-decoration: none;
   }
 
   .slider-item img {
-    max-width: 100%;
-    max-height: 100%;
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none;
     object-fit: contain;
+  }
+
+  /* =====================================================
+     VISTA 2 — MOSAICO JUSTIFICADO
+     ===================================================== */
+
+  .mosaic-container {
+    width: 100%;
   }
 
   .mosaic-inner {
@@ -294,6 +315,7 @@ function getMarkdownImage(props) {
 
   #text-mosaic-gallery {
     position: relative;
+    display: block;
     width: 100%;
   }
 
@@ -308,6 +330,10 @@ function getMarkdownImage(props) {
     height: 100%;
     object-fit: contain;
   }
+
+  /* =====================================================
+     BOTÓN DE CAMBIO DE VISTA
+     ===================================================== */
 
   .sidebar-header {
     display: flex;
@@ -332,7 +358,7 @@ function getMarkdownImage(props) {
     padding: 0.5rem;
     cursor: pointer;
     border-radius: 4px;
-    transition: all 0.2s;
+    transition: background 0.2s ease, opacity 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -342,6 +368,14 @@ function getMarkdownImage(props) {
   .toggle-gallery-btn:hover {
     background: var(--surface-2);
   }
+
+  .toggle-gallery-btn svg {
+    display: block;
+  }
+
+  /* =====================================================
+     CONTENIDO EDITORIAL
+     ===================================================== */
 
   .project-layout {
     display: grid;
@@ -372,6 +406,10 @@ function getMarkdownImage(props) {
     font-weight: 500;
   }
 
+  /* =====================================================
+     RESPONSIVE
+     ===================================================== */
+
   @media (max-width: 900px) {
     .project-layout {
       grid-template-columns: 1fr;
@@ -383,12 +421,44 @@ function getMarkdownImage(props) {
       position: static;
     }
 
+    /* Una imagen por pantalla en la tira móvil. */
+
+    .slider-container {
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+
     .slider-track {
+      width: 100%;
+      min-width: 100%;
       height: 50vh;
+      gap: 0;
+      padding: 0;
     }
 
     .slider-item {
+      display: flex;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
       padding: 1rem;
+      box-sizing: border-box;
+      scroll-snap-align: center;
+    }
+
+    .slider-item img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .mosaic-inner {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
     }
 
     .project-summary {
@@ -410,7 +480,6 @@ function getMarkdownImage(props) {
   import { initJustifiedGallery } from '../../scripts/gallery.js';
 
   let cleanupGallery = null;
-  let toggleHandler = null;
 
   function setActiveView(isMosaic) {
     const sliderContainer = document.getElementById('slider-container');
@@ -429,7 +498,7 @@ function getMarkdownImage(props) {
       return;
     }
 
-    sliderContainer.style.display = isMosaic ? 'none' : 'block';
+    sliderContainer.style.display = isMosaic ? 'none' : '';
     mosaicContainer.style.display = isMosaic ? 'block' : 'none';
 
     sliderContainer.dataset.pswpActive = String(!isMosaic);
@@ -439,6 +508,17 @@ function getMarkdownImage(props) {
     iconSlider.style.display = isMosaic ? 'block' : 'none';
 
     toggleBtn.setAttribute('aria-pressed', String(isMosaic));
+
+    toggleBtn.setAttribute(
+      'aria-label',
+      isMosaic
+        ? 'Cambiar a vista de tira'
+        : 'Cambiar a vista de mosaico'
+    );
+
+    toggleBtn.title = isMosaic
+      ? 'Ver tira de imágenes'
+      : 'Ver mosaico';
 
     cleanupGallery?.();
     cleanupGallery = null;
@@ -457,27 +537,17 @@ function getMarkdownImage(props) {
     }
   }
 
-  function inittextGallery() {
-    const gallery = document.getElementById('text-mosaic-gallery');
-
-    if (!gallery) return;
-
-    cleanupGallery?.();
-    cleanupGallery = null;
-
+  function initTextGallery() {
+    const sliderContainer = document.getElementById('slider-container');
+    const mosaicContainer = document.getElementById('mosaic-container');
     const toggleBtn = document.getElementById('toggle-gallery-btn');
 
-    if (!toggleBtn) return;
-
-    if (toggleHandler) {
-      toggleBtn.removeEventListener('click', toggleHandler);
+    if (!sliderContainer || !mosaicContainer || !toggleBtn) {
+      return;
     }
 
-    toggleHandler = () => {
-      const mosaicContainer = document.getElementById('mosaic-container');
-
-      if (!mosaicContainer) return;
-
+    // Evita listeners duplicados en las navegaciones de Astro.
+    toggleBtn.onclick = () => {
       const isMosaicVisible =
         mosaicContainer.dataset.pswpActive === 'true';
 
@@ -489,26 +559,16 @@ function getMarkdownImage(props) {
       });
     };
 
-    toggleBtn.addEventListener('click', toggleHandler);
-
     setActiveView(false);
   }
 
-  function cleanuptextGallery() {
+  function cleanupTextGallery() {
     cleanupGallery?.();
     cleanupGallery = null;
-
-    const toggleBtn = document.getElementById('toggle-gallery-btn');
-
-    if (toggleBtn && toggleHandler) {
-      toggleBtn.removeEventListener('click', toggleHandler);
-    }
-
-    toggleHandler = null;
   }
 
-  document.addEventListener('astro:page-load', inittextGallery);
-  document.addEventListener('astro:before-swap', cleanuptextGallery);
+  document.addEventListener('astro:before-swap', cleanupTextGallery);
+  document.addEventListener('astro:page-load', initTextGallery);
 
-  inittextGallery();
+  initTextGallery();
 </script>
