@@ -212,9 +212,10 @@ path_to_url() {
 
   node -e '
     const path = process.argv[1];
+    const baseUrl = process.argv[2];
     const encoded = path.split("/").map(encodeURIComponent).join("/");
-    console.log(process.env.MEDIA_URL + "/" + encoded);
-  ' "$relative_path"
+    console.log(baseUrl + "/" + encoded);
+  ' "$relative_path" "$MEDIA_URL"
 }
 
 # --- REGISTRO DE PURGAS PENDIENTES ---
