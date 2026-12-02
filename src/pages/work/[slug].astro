@@ -111,13 +111,14 @@ function getMarkdownImage(props) {
         <button
           id="toggle-gallery-btn"
           class="toggle-gallery-btn"
-          aria-label="Cambiar a vista de mosaico"
-          aria-pressed="false"
-          title="Cambiar vista"
+          aria-label="Cambiar a vista de tira"
+          aria-pressed="true"
+          title="Ver tira de imágenes"
           type="button"
         >
           <svg
             id="icon-grid"
+            style="display: none;"
             xmlns="http://www.w3.org/2000/svg"
             width="20"
             height="20"
@@ -136,7 +137,6 @@ function getMarkdownImage(props) {
 
           <svg
             id="icon-slider"
-            style="display: none;"
             xmlns="http://www.w3.org/2000/svg"
             width="20"
             height="20"
@@ -154,11 +154,15 @@ function getMarkdownImage(props) {
     </div>
   )}
 
-  <div id="work-gallery-container">
+  <div
+    id="work-gallery-container"
+    data-initial-view={isGallery ? 'mosaic' : 'slider'}
+  >
     <div
       class="slider-container"
       id="slider-container"
-      data-pswp-active="true"
+      data-pswp-active={!isGallery ? 'true' : 'false'}
+      style={isGallery ? 'display: none;' : undefined}
     >
       <div class="slider-track" id="slider-track">
         {sliderImages.map((img, index) => (
@@ -183,8 +187,8 @@ function getMarkdownImage(props) {
     <div
       class="mosaic-container"
       id="mosaic-container"
-      data-pswp-active="false"
-      style="display: none;"
+      data-pswp-active={isGallery ? 'true' : 'false'}
+      style={!isGallery ? 'display: none;' : undefined}
     >
       <div class="site-container mosaic-inner">
         <div
@@ -224,7 +228,7 @@ function getMarkdownImage(props) {
               class="toggle-gallery-btn"
               aria-label="Cambiar a vista de mosaico"
               aria-pressed="false"
-              title="Cambiar vista"
+              title="Ver mosaico"
               type="button"
             >
               <svg
@@ -335,6 +339,16 @@ function getMarkdownImage(props) {
     align-items: center;
     justify-content: center;
     position: relative;
+  }
+
+  .gallery-page-header .selected-header h1 {
+    margin: 0;
+    color: var(--text-1);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-align: center;
   }
 
   .gallery-page-header .toggle-gallery-btn {
@@ -508,6 +522,7 @@ function getMarkdownImage(props) {
     }
 
     /* Una imagen por pantalla en la tira móvil. */
+
     .slider-container {
       overflow-x: auto;
       scroll-snap-type: x mandatory;
@@ -562,6 +577,16 @@ function getMarkdownImage(props) {
 
     .gallery-page-header {
       padding-bottom: 1rem;
+    }
+
+    .gallery-page-header .selected-header h1 {
+      font-size: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider-container {
+      scroll-behavior: auto;
     }
   }
 </style>
@@ -629,11 +654,20 @@ function getMarkdownImage(props) {
   }
 
   function initWorkGallery() {
+    const galleryContainer = document.getElementById(
+      'work-gallery-container'
+    );
+
     const sliderContainer = document.getElementById('slider-container');
     const mosaicContainer = document.getElementById('mosaic-container');
     const toggleBtn = document.getElementById('toggle-gallery-btn');
 
-    if (!sliderContainer || !mosaicContainer || !toggleBtn) {
+    if (
+      !galleryContainer ||
+      !sliderContainer ||
+      !mosaicContainer ||
+      !toggleBtn
+    ) {
       return;
     }
 
@@ -655,7 +689,10 @@ function getMarkdownImage(props) {
 
     toggleBtn.addEventListener('click', toggleHandler);
 
-    setActiveView(false);
+    const initialView =
+      galleryContainer.dataset.initialView === 'mosaic';
+
+    setActiveView(initialView);
   }
 
   function cleanupWorkGallery() {
